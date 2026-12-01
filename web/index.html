@@ -11,13 +11,17 @@
     <h1>Urna Lógica — Verídia</h1>
     <p class="nota">
       O jogo abre aqui no navegador, sem instalar Python.
-      Quando pedir uma escolha, digite na caixa que aparecer e confirme.
-      O que o jogo mostrar fica no quadro abaixo.
+      Digite a opção no campo de baixo e clique em Enviar.
+      Sair volta para esta página.
     </p>
     <button id="iniciar" type="button">Iniciar</button>
     <pre id="tela" aria-live="polite"></pre>
+    <form id="comando" hidden>
+      <input id="linha" type="text" autocomplete="off" placeholder="Digite a opção">
+      <button type="submit">Enviar</button>
+      <button id="sair" type="button">Sair</button>
+    </form>
   </main>
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
