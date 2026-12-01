@@ -1,18 +1,25 @@
 const tela = document.getElementById("tela");
 const iniciar = document.getElementById("iniciar");
+let pendente = "";
 
 function escrever(texto) {
+  pendente += texto;
   tela.textContent += texto;
   tela.scrollTop = tela.scrollHeight;
 }
 
 function pedirLinha() {
-  const linha = window.prompt("Verídia — digite a opção e confirme");
+  const msg = pendente.trim() || "Verídia — digite a opção e confirme";
+  pendente = "";
+  const linha = window.prompt(msg);
   if (linha === null) {
     return "";
   }
   return linha;
 }
+
+window.escrever = escrever;
+window.pedirLinha = pedirLinha;
 
 async function carregarModulos(pyodide) {
   const resposta = await fetch("modulos.txt");
@@ -44,27 +51,33 @@ async function iniciarJogo() {
 
   try {
     const pyodide = await loadPyodide();
-    pyodide.setStdout({
-      batched: (msg) => escrever(msg),
-    });
-    pyodide.setStdin({
-      stdin: () => {
-        const linha = pedirLinha();
-        escrever(linha + "\n");
-        return linha + "\n";
-      },
-    });
     await carregarModulos(pyodide);
     escrever("Pode jogar.\n\n");
     await pyodide.runPythonAsync(`
 import builtins
 import sys
+from js import escrever, pedirLinha
+
+class Saida:
+    def write(self, texto):
+        escrever(texto)
+        return len(texto)
+
+    def flush(self):
+        pass
+
+sys.stdout = Saida()
+sys.stderr = Saida()
 sys.path.insert(0, "/jogo")
-_print = builtins.print
-def print(*args, **kwargs):
-    kwargs["flush"] = True
-    _print(*args, **kwargs)
-builtins.print = print
+
+def entrada(prompt=""):
+    if prompt:
+        escrever(prompt)
+    linha = pedirLinha()
+    escrever(linha + "\\n")
+    return linha
+
+builtins.input = entrada
 import ep.app
 ep.app.rodar()
 `);
