@@ -21,4 +21,6 @@ pytest
 
 Menu: **1** jogar fases 1–5 (na 5 use **6** para o fluxo integrado), **2** solver, **4** métricas.
 
+No navegador, depois do deploy: https://gsledoux.github.io/ipt-eda-ep/
+
 Relatório e uso de IAG: pasta `docs/`.
